@@ -105,4 +105,4 @@ Suggestions can be saved as Google Form responses. They are kept until you delet
 
 To read suggestions, open the form in Google Forms and go to **Responses**.
 
-Use a form of your own for this site, so its suggestions are not mixed with World History 1's. Until `googleForm` is filled in, suggestions can only be copied, not sent.
+This site uses the same form as World History 1. Its answers in the Exam column start with "WH2 · " so they can be told apart.

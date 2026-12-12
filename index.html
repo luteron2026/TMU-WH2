@@ -244,7 +244,7 @@ select.field{min-height:48px}
 <div id="app"></div>
 <script>
 /* On every update, run: node tools/check.js --release   It raises APP_VERSION here and "version" in version.json together, and sets APP_UPDATED to today (see README). */
-const APP_VERSION = 2;
+const APP_VERSION = 3;
 const APP_UPDATED = '2026-12-12';
 /* The number shown on the menu, like "v37.19". The part after the dot is worked out from APP_VERSION,
    so it changes to a new number from 01 to 99 on every update and everyone sees the same one. */
@@ -261,7 +261,7 @@ document.write('<script src="questions.js?v=' + APP_VERSION + '"><\/script>');
      The link's placeholder answers TYPE, NOTE, NAME, EXAM, QNUM and QUESTION tell the page which box gets what.
    endpoint / accessKey: optional. A Formspree or Web3Forms address, if you also want suggestions emailed to you. */
 let UPDATE_READY = 0, LAST_CHECK = 0;
-const SUGGEST = { googleForm: '', endpoint: '', accessKey: '' };
+const SUGGEST = { googleForm: 'https://docs.google.com/forms/d/e/1FAIpQLSdkY3vp4zvhSQ_kuBFZaCnG1SXHSziLfQVEJ6JmCKzCAC8PHg/viewform?usp=pp_url&entry.198036816=TYPE&entry.212889134=NOTE&entry.1304214896=NAME&entry.677728665=EXAM&entry.829690690=QNUM&entry.49107539=QUESTION', endpoint: '', accessKey: '' };
 
 
 const app = document.getElementById('app');
@@ -976,7 +976,7 @@ function thanksScreen(){
 async function gformPublish(item){
   const g = gformSpec(), c = item.ctx || {};
   const vals = {cat: item.cat, text: item.text, name: item.name || 'Anonymous',
-    exam: c.exam === undefined ? 'General' : (typeof c.exam === 'number' ? 'Exam ' + c.exam : c.exam), qn: c.qn || '', q: c.q || ''};
+    exam: 'WH2 · ' + (c.exam === undefined ? 'General' : (typeof c.exam === 'number' ? 'Exam ' + c.exam : c.exam)), qn: c.qn || '', q: c.q || ''};
   const body = new URLSearchParams();
   Object.keys(g.map).forEach(f => body.append(g.map[f], String(vals[f])));
   /* Google does not allow reading the reply from another site, so a request that goes through counts as sent. */
