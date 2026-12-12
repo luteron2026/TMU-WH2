@@ -16,7 +16,7 @@ The site is new: the sections are on the front page, and their practice sets are
   - Matching
   - Timeline questions (dates and events from the course timelines)
 - **Instant feedback** — answers are marked right or wrong as you go, with progress shown for each set.
-- **Keeps your place** — a set in progress is saved on your device, so a refresh or a closed tab does not start it over. A **Continue** card on the menu takes you back to it, and the phone's Back button goes up one screen instead of leaving the site.
+- **Keeps your place** — a set in progress is saved on your device, so a refresh or a closed tab does not start it over. A **Continue** card on the menu takes you back to it, and the phone's Back button goes up one screen instead of leaving the site. **Reset this set** under the card clears the saved place, so the set starts from the beginning.
 - **Settings** — light / dark color theme, highlighter style, and reading options such as text size.
 
 ## Using it
@@ -29,7 +29,7 @@ There is nothing to install. Visit the [live site](https://luteron2026.github.io
 | --- | --- |
 | `index.html` | The page, styles and scripts |
 | `questions.js` | The sections on the front page, then every practice set and question, one per line |
-| `owner.js` | The owner's tools (question reviewer, suggestions inbox, site stats). Only fetched when one of them is opened |
+| `owner.js` | The owner's tools (question reviewer, site stats). Only fetched when one of them is opened |
 | `maps/` | The map images, loaded only when a map question is shown. Added with the map questions |
 | `preview.png` | The picture shown when the link is shared in a chat or on social media |
 | `version.json` | The current version number. Open pages check it and update themselves when it goes up |
@@ -63,7 +63,7 @@ This gives new questions their key, tidies the file, and reports problems such a
 A few things worth knowing:
 
 - **Sections.** The top of `questions.js` lists the sections shown on the front page (`SECTIONS`): the badge, name, pages line and note for each. A set belongs to a section when its `"sec"` is exactly the same as that section's `"key"`. The badge, name and note may contain simple HTML such as `<b>` or `&amp;`. Add `"shuffle":true` to a section to always mix its question order.
-- **Exact fill-ins.** A fill-in answer is normally marked generously: capitals, punctuation, "the" and "BC" are ignored. Add `"exact":true` to a fill-in question when only the word itself, spelled correctly, should count (capitals still do not matter).
+- **Exact fill-ins.** A fill-in answer is normally marked generously: capitals, punctuation, "the" and "BC" are ignored. Add `"exact":true` to a fill-in question when only the word itself, spelled correctly, should count (capitals still do not matter). Add `"lower":true` as well when it must be typed exactly as the answer, in all lowercase with no punctuation.
 - **Sources.** You can add `"src":["line from the guide", …]` to a question to record where it came from. `--fix` moves it to `tools/sources.json`, so it is kept but never downloaded by students.
 
 ## Publishing an update
@@ -91,3 +91,18 @@ Spotted a wrong answer or a typo in a question? Open an issue or a pull request 
 ## License
 
 Released under the [MIT License](LICENSE).
+
+## Suggestions via Google Form
+
+Suggestions can be saved as Google Form responses. They are kept until you delete them, and Google can email you for each new one. The page keeps its own suggestion box and sends the answers to the form in the background, so a suggestion made from a question still carries that exam, question number and question text.
+
+1. Create a Google Form with six **Short answer** or **Paragraph** questions: Type, Note, Name, Exam, Question #, Question text. Leave them all optional.
+2. In **Settings**: turn off "Collect email addresses" and "Limit to 1 response". On a school or work Google account, also turn off "Restrict to users in your organization".
+3. Open the **⋮** menu and choose **Get pre-filled link**. Type these exact placeholder answers: `TYPE`, `NOTE`, `NAME`, `EXAM`, `QNUM`, `QUESTION`. Click **Get link**, then **Copy link**.
+4. Paste that link into `googleForm` in the `SUGGEST` line of `index.html`.
+5. For notifications: in the form, go to **Responses**, then **⋮**, then **Get email notifications for new responses**. Choose **Link to Sheets** too if you want a spreadsheet.
+6. Send a test suggestion from the page and check that it shows up under Responses.
+
+To read suggestions, open the form in Google Forms and go to **Responses**.
+
+Use a form of your own for this site, so its suggestions are not mixed with World History 1's. Until `googleForm` is filled in, suggestions can only be copied, not sent.
