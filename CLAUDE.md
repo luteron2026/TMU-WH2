@@ -24,6 +24,7 @@ On the page itself, never call the material "yellow" or "highlighted" in new tex
 
 - Quiz sets and Exam sets cover their own page ranges. A standard set is about 25 to 35 questions; vary the order of formats from set to set.
 - Also build "mirror the real quiz" sets of exactly 10 questions: 3 True / False, 2 "Which is FALSE", 3 or 4 "not correctly related", 1 fill-in, no matching.
+- For a final exam, also build "mirror the real Final" sets in the WH1 Final's mix: Non-Comp of 15 (5 True / False, 3 Which is FALSE, 5 not correctly related, 2 fill-in) and Comprehensive of 30 (10 True / False, 7 Which is FALSE, 11 not correctly related, 1 or 2 EXCEPT, no dates, fill-ins, matching or maps).
 - Keep one set per quiz or exam that is timeline dates only, and put one fill-in into each mixed set.
 - Spread the coverage so every highlighted fragment is used in at least one question.
 
@@ -31,7 +32,7 @@ On the page itself, never call the material "yellow" or "highlighted" in new tex
 
 Each question is one line in a set's `"qs"`. `"s"` is the small label above the question, `"why"` is the note shown after answering, `"k"` is added by `--fix` (never write or change it by hand).
 
-**True / False** (`"t":"tf"`). One or two facts, never more (`tools/check.js` refuses three). Two clauses are joined with "; moreover," / "; in addition," / ", while" / ", and" / "because". Every clause must be true for the answer to be True. Make a false one by changing exactly one clause. About 1 in 4 is a single statement.
+**True / False** (`"t":"tf"`). One or two facts, never more (`tools/check.js` refuses three). Two clauses are joined with "; moreover," / "; in addition," / ", while" / ", and" / "because". Every clause must be true for the answer to be True. Make a false one by changing exactly one clause. About 1 in 4 is a single statement. Final-style sets run about 70 percent True (the real WH1 Final had about 11 True in 14); quizzes about 55 percent.
 
 ```
 {"t":"tf","s":"True / False","q":"Hittites were from Mesopotamia; in addition, Phoenicians were the Mediterranean’s greatest traders, navigators, shipbuilders, & colonizers.","a":false,"why":"Clause 1: False. The study guide says: Hittites were from Asia Minor. Clause 2: True (Phoenicians were the Mediterranean’s greatest traders, navigators, shipbuilders, & colonizers.) One false clause makes the whole statement False.","src":["Hittites were from Asia Minor","Phoenicians were the Mediterranean’s greatest traders, navigators, shipbuilders, & colonizers"]}
@@ -41,9 +42,11 @@ Each question is one line in a set's `"qs"`. `"s"` is the small label above the 
 
 **Which of the following is NOT correctly related?** (`"t":"mc"`). Four pairs written `left -- right`, then "All of the above are correctly related". Each pair is judged on its own, from one highlighted fragment, never against the other pairs. The `why` gives one sentence per pair: `A: related. “Homer” goes with “Iliad.” B: NOT related. “Plato” goes with “Republic,” not “Aeneid.”` (the page lays this wording out as a list).
 
+**"... all of the following EXCEPT"** (`"t":"mc"`), from one highlighted list of 4 or more items (causes, reasons, components, motives). The real WH1 Final asked "Causes of the Reformation include all of the following EXCEPT". Three choices are list items in the guide's wording; the fourth is the odd one out, made by reversing one item (the guide says rulers strong enough to challenge the Church, the choice said "the political weakness of monarchs/rulers") or by taking an item from a sibling list. The fifth choice is "All of the above are causes of the Reformation" (adapt the noun), correct only when nothing was altered. Use one or two per comprehensive set.
+
 **Matching** (`"t":"mc"` with `"items"`). "Match the following individuals with the best association:" (adapt "individuals"), five numbered terms and five lettered associations in `"items"` as left, right, left, right…, then four choices like "1-C, 2-E, 3-B, 4-D, 5-A" and a fifth, "There is no correct answer to select". Use it in exam sets, not in the 10-question quiz mirrors.
 
-**Fill-in** (`"t":"fill"`), timeline dates only, label "Fill in (all or nothing)". Rotate the three stems: "According to our timeline, … began in ____"; "Fill in the blank - you MUST enter the proper YEAR (numbers): … lasted from 750 to ____ B.C. (fill in the END date)"; "From our Concise Chronology: … c. ____ A.D.".
+**Fill-in** (`"t":"fill"`), timeline dates only, label "Fill in (all or nothing)". Rotate the stems (the real Final also used the plain "… began in ____ (year)", answered with the start year of a highlighted timeline range): "According to our timeline, … began in ____"; "Fill in the blank - you MUST enter the proper YEAR (numbers): … lasted from 750 to ____ B.C. (fill in the END date)"; "From our Concise Chronology: … c. ____ A.D.".
 
 ```
 {"t":"fill","s":"Fill in (all or nothing)","q":"According to our timeline, Abram (Abraham) entered Canaan c. ____ BC.","acc":["2090"],"shown":"c. 2090 BC","why":"Timeline #1: c. 2090 Abram (Abraham) enters Canaan."}
