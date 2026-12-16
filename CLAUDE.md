@@ -16,7 +16,7 @@ On the page itself, never call the material "yellow" or "highlighted" in new tex
 2. **Get the highlights into `guide/`.** For a PDF, run `python3 tools/extract_highlights.py <file>`; check a few pages against the PDF by eye (rasterize the page and look at it). For scans or photos, read the highlighted lines off the pictures. Append to `guide/highlights.md` under `## Page N` headings and to `guide/timeline.md`. Do not commit the packet itself. Say how many pages and fragments were found and what was uncertain (faint highlights, tables).
 3. **Fill in the sections.** In `questions.js`, give each section in `SECTIONS` its real page range and note (replace "coming soon"). A set's `"sec"` must equal its section's `"key"` exactly, so change both together.
 4. **Write the sets** (formats below), each question with `"src"`: the highlighted lines it was built from.
-5. **Check**: `node tools/check.js --fix`, then `node tools/highlights.js` and go through everything it lists, then read every new question once as a person would.
+5. **Check**: `node tools/check.js --fix`, then `node tools/highlights.js` and go through everything it lists, then `node tools/repeats.js` and rewrite or drop every repeat it lists (see "No repeats" below), then read every new question once as a person would.
 6. **Publish**: `node tools/check.js --release`, commit, and open a pull request into `main`.
 7. **Report** in a few lines: sets built, questions per format, what was dropped (out-of-period dates, anything not highlighted), the check results, and anything to verify.
 
@@ -27,6 +27,17 @@ On the page itself, never call the material "yellow" or "highlighted" in new tex
 - For a final exam, also build "mirror the real Final" sets in the WH1 Final's mix: Non-Comp of 15 (5 True / False, 3 Which is FALSE, 5 not correctly related, 2 fill-in) and Comprehensive of 30 (10 True / False, 7 Which is FALSE, 11 not correctly related, 1 or 2 EXCEPT, no dates, fill-ins, matching or maps).
 - Keep one set per quiz or exam that is timeline dates only, and put one fill-in into each mixed set.
 - Spread the coverage so every highlighted fragment is used in at least one question.
+
+## No repeats
+
+Across the whole build, no fact, wording or comparison may be reused more than the coverage rule needs. The World History 1 quizzes repeated them a lot (one statement word for word in 7 questions, one term in 8 pairs, the same timeline fill-in 4 times).
+
+- A highlighted fragment is used as a true statement or pair at most twice in the whole build, never twice in one set, and each time in different words, a different format or a different part of the line.
+- A pair's left term appears in at most 3 questions; each time it goes with a different fragment.
+- A wrong choice or swap is used once. The same two terms swapped (A for B) at most once per build, and the same wrong right side never twice.
+- A timeline event is a fill-in at most twice (start once, end once); timeline-only sets share the timeline between them instead of all asking the same entries.
+- No run of 7 words appears in more than 3 questions.
+- `node tools/repeats.js` lists every repeat above; fix the list before publishing.
 
 ## Question formats
 

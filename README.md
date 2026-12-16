@@ -35,6 +35,7 @@ There is nothing to install. Visit the [live site](https://luteron2026.github.io
 | `version.json` | The current version number. Open pages check it and update themselves when it goes up |
 | `tools/check.js` | Checks the questions, map images, version numbers and updated date, and runs the tests |
 | `tools/test.js` | The tests for answer checking and the guide notes. Run by `tools/check.js` |
+| `tools/repeats.js` | Lists questions that repeat a fact, wording, pair or swap too often |
 | `tools/highlights.js` | Lists every word and date in a question that is not in the study guide highlights |
 | `tools/extract_highlights.py` | Pulls the highlighted text out of a study guide PDF |
 | `guide/` | The highlighted study guide lines and timeline entries the questions are built from. See `guide/README.md` |
