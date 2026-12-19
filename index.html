@@ -87,6 +87,17 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .card.seccard .t{font-size:1.3125rem}
 .sec{margin:30px 0 4px;padding-bottom:6px;border-bottom:2px solid var(--accent);font-family:var(--display);font-size:1.0625rem;font-weight:700;line-height:1.3}
 .sec:first-of-type{margin-top:18px}
+.grpbox{margin:10px 0;border:1.5px solid var(--line);border-radius:var(--r);background:var(--card);overflow:hidden}
+.grpbox:hover{border-color:var(--ink)}
+.grpbox>summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px 14px 12px;min-height:84px;cursor:pointer;list-style:none;font-family:var(--display);font-size:1.125rem;font-weight:700;line-height:1.2;color:var(--ink)}
+.grpbox>summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.grpbox>summary::-webkit-details-marker{display:none}
+.grpbox>summary::before{content:'▸';flex:none;width:48px;text-align:center;color:var(--accent);font-size:1.5rem;transition:transform .15s}
+.grpbox[open]>summary{min-height:52px;padding-top:8px;padding-bottom:8px;font-size:1rem}
+.grpbox[open]>summary::before{transform:rotate(90deg);font-size:1.25rem}
+.grpbox>summary .gn{flex:1}
+.grpbox>summary .gc{flex:none;font-weight:600;font-size:0.8125rem;color:var(--muted);text-align:right}
+.grpbox .gbody{padding:0 10px 10px}
 .grp{margin:18px 0 6px;font-family:var(--display);font-size:0.8125rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .menu-note{margin:14px 0 6px;padding:12px 14px;border-radius:var(--r2);background:var(--hl);border:1px solid var(--hl-line);font-size:0.90625rem;font-family:var(--serif);line-height:1.5}
 .card{display:flex;gap:16px;align-items:center;width:100%;text-align:left;margin-top:10px;padding:14px 16px 14px 12px;min-height:84px;border-radius:var(--r);border:1.5px solid var(--line);background:var(--card)}
@@ -144,6 +155,8 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .gb{flex:1;min-width:0;overflow-wrap:anywhere}
 .glist s{text-decoration-color:var(--bad);text-decoration-thickness:1.5px}
 .gfix{margin-top:4px}
+.gwho{margin-top:8px;padding:2px 0 2px 10px;border-left:3px solid var(--good)}
+.gq{margin-top:2px;font-style:italic}
 .gl{font-family:var(--display);font-weight:700;font-size:0.78125rem;text-transform:uppercase;letter-spacing:.04em;color:var(--good);margin-right:2px}
 .chg{font-weight:700;box-shadow:inset 0 -2px 0 var(--good)}
 .gnote{font-family:var(--sans);font-size:0.875rem;color:var(--muted)}
@@ -244,8 +257,8 @@ select.field{min-height:48px}
 <div id="app"></div>
 <script>
 /* On every update, run: node tools/check.js --release   It raises APP_VERSION here and "version" in version.json together, and sets APP_UPDATED to today (see README). */
-const APP_VERSION = 8;
-const APP_UPDATED = '2026-12-15';
+const APP_VERSION = 9;
+const APP_UPDATED = '2026-12-19';
 /* The number shown on the menu, like "v37.19". The part after the dot is worked out from APP_VERSION,
    so it changes to a new number from 01 to 99 on every update and everyone sees the same one. */
 const APP_VERSION_LABEL = APP_VERSION + '.' + String((Math.imul(APP_VERSION, 2654435761) >>> 0) % 99 + 1).padStart(2, '0');
@@ -449,6 +462,7 @@ function setPref(k, v){
 
 let S = {qi:0, order:[], pos:0, res:{}, given:{}, oo:{}, full:true, fb:null};
 let VIEW = 'menu', RET = 'menu', CTX = null, FROM_SECRET = false;
+const OPENGRP = {}; /* which quiz groups the student opened this visit; every group starts closed */
 const CATS = ['Wrong or unclear question','Not in my highlights','Typo','Idea or feature','Other'];
 
 /* ===== ANSWER CHECKING AND GUIDE NOTES =====
@@ -536,18 +550,80 @@ function gPair(q, k, text){
   if(at < 0) return {x, z, y: null};
   return {x, z, y: rest.slice(0, at).replace(/(,”|”,)$/, '')};
 }
-function gPairBad(p){ return '<b>' + esc(p.x) + '</b> — <s>' + esc(p.z) + '</s><div class="gfix"><span class="gl">Goes with</span> <b>' + esc(p.y) + '</b></div>'; }
+function gPairBad(p){ return '<b>' + esc(p.x) + '</b> — <s>' + esc(p.z) + '</s><div class="gfix"><span class="gl">Goes with</span> <b>' + esc(p.y) + '</b></div>' + gAlso(p); }
+/* Who or what a phrase belongs to, learned from every pair and match in every question: the wrong half of a
+   "not correctly related" pair is usually the right half of another term, and the note says which one. */
+function gPairRows(q){
+  const w = q.why || '', re = /([A-D]): (NOT related|related)\. ([\s\S]*?)(?= [A-D]: (?:NOT related|related)\. |$)/g, rows = [];
+  if(q.t !== 'mc' || !Array.isArray(q.o) || !/^A: (NOT related|related)\. /.test(w)) return null;
+  let m;
+  while((m = re.exec(w))){
+    const k = 'ABCD'.indexOf(m[1]), p = gPair(q, k, m[3]);
+    if(!p || (m[2] !== 'related' && !p.y)) return null;
+    rows.push({k, bad: m[2] !== 'related', p});
+  }
+  return rows.length === q.o.length - 1 ? rows : null;
+}
+/* Owners the guide gives in plain sentences rather than as "term -- phrase" pairs, each read against the guide. */
+const G_EXTRA = [
+  ['became the international language of the Near East', 'Aramaic'],
+  ['the idea (implied) that law is above the king', 'The Magna Carta'],
+  ['settled the Massachusetts Bay Colony', 'Puritans'],
+  ['identified with Muhammad’s cousin/son-in-law Ali (4th Caliph)', 'The Shiah (aka Shiites)'],
+  ['established in northern Asia Minor by Osman I', 'The Ottoman Empire'],
+  ['counseled “know yourself” & “the unexamined life is not worth living”', 'Socrates'],
+  ['denouncing the ignorance/idleness of monks', 'Erasmus of Rotterdam'],
+  ['a money economy', 'The Byzantine Empire'],
+  ['the Bible as the sole authority', 'The Protestant movement'],
+  ['of all believers', 'Priesthood'],
+  ['has NO gods', 'Buddhism'],
+  ['became predominantly Protestant', 'Northern Europe'],
+  ['moved the capital from Medina to Damascus', 'Umayyad (Omayyad) Muslim dynasty'],
+  ['capital is moved from Damascus to Baghdad', 'Abbasid Muslim Dynasty'],
+  ['by coughing or sneezing', 'Pneumonic']
+];
+function gBuildOwners(list){
+  const map = {};
+  const add = (z, x) => { const key = gKey(z); if(!key || !x) return; const a = map[key] = map[key] || []; if(a.indexOf(x) < 0) a.push(x); };
+  G_EXTRA.forEach(e => add(e[0], e[1]));
+  (list || []).forEach(zz => (zz.qs || []).forEach(q => {
+    try{
+      const rows = gPairRows(q);
+      if(rows) rows.forEach(r => add(r.bad ? r.p.y : r.p.z, r.p.x));
+      const m = q.items && /Correct matches: ([\s\S]*)$/.exec(q.why || '');
+      if(m) gNoDot(m[1]).split('; ').forEach(t => { const p = t.split(' → '); if(p.length === 2) add(p[1], p[0]); });
+    }catch(e){}
+  }));
+  return map;
+}
+let gOwnerMap = null;
+function gOwnersOf(z, x){
+  if(!gOwnerMap) gOwnerMap = gBuildOwners(typeof DATA !== 'undefined' ? DATA : []);
+  const key = gKey(z);
+  let who = gOwnerMap[key] || [];
+  /* The same fact worded a little differently elsewhere, e.g. “Prince of Humanists” inside “Dutch scholar referred to as the “Prince of Humanists””. */
+  if(!who.filter(n => n !== x).length && key.length >= 14){
+    who = [];
+    Object.keys(gOwnerMap).forEach(k => { if(k !== key && (k.indexOf(key) >= 0 || (k.length >= 14 && key.indexOf(k) >= 0))) gOwnerMap[k].forEach(n => { if(who.indexOf(n) < 0) who.push(n); }); });
+  }
+  return who.filter(n => n !== x && x.indexOf(n) < 0 && n.indexOf(x) < 0 && !who.some(o => o !== n && o !== x && o.indexOf(n) >= 0));
+}
+function gAlso(p){
+  const who = gOwnersOf(p.z, p.x).slice(0, 3);
+  if(!who.length) return '';
+  return '<div class="gwho"><span class="gl">That one belongs to</span> <b>' + who.map(esc).join('</b>, <b>') + '</b><div class="gq">' + (/^“/.test(p.z) ? esc(p.z) : '“' + esc(p.z) + '”') + '</div></div>';
+}
+/* A false "Term – phrase" statement: say who the phrase really belongs to. */
+function gDashAlso(text){
+  const m = /^(.+?) [–-]{1,2} (.+)$/.exec(text || '');
+  return m ? gAlso({x: m[1], z: m[2]}) : '';
+}
 function whyBody(q, oo){
   const w = q.why || '';
   let m;
   if(q.t === 'mc' && /^A: (NOT related|related)\. /.test(w)){
-    const re = /([A-D]): (NOT related|related)\. ([\s\S]*?)(?= [A-D]: (?:NOT related|related)\. |$)/g, rows = [];
-    while((m = re.exec(w))){
-      const k = 'ABCD'.indexOf(m[1]), p = gPair(q, k, m[3]);
-      if(!p || (m[2] !== 'related' && !p.y)) return null;
-      rows.push({k, pos: oo ? oo.indexOf(k) : k, bad: m[2] !== 'related', p});
-    }
-    if(rows.length !== q.o.length - 1) return null;
+    const rows = (gPairRows(q) || []).map(r => ({k: r.k, pos: oo ? oo.indexOf(r.k) : r.k, bad: r.bad, p: r.p}));
+    if(!rows.length) return null;
     rows.sort((a, b) => a.pos - b.pos);
     return '<ul class="glist">' + rows.map(r => gRow(r.bad ? 'no' : 'ok', gLetter(q, oo, r.k), r.bad ? gPairBad(r.p) : '<b>' + esc(r.p.x) + '</b> — ' + esc(r.p.z))).join('') + '</ul>';
   }
@@ -576,7 +652,7 @@ function whyBody(q, oo){
   if(q.t === 'tf' && (m = /^False\. The (?:study )?guide says: ([\s\S]*)$/.exec(w)))
     return '<p><span class="gl">The guide says</span> ' + markDiff(m[1], q.q) + '</p>';
   if(q.t === 'mc' && q.a < q.o.length - 1 && (m = /^(?:“[\s\S]*” is the false one\. )?The (?:study )?guide says: ([\s\S]*)$/.exec(w)))
-    return '<ul class="glist">' + gRow('no', gLetter(q, oo, q.a), '<s>' + esc(q.o[q.a]) + '</s><div class="gfix"><span class="gl">The guide says</span> ' + markDiff(m[1], q.o[q.a]) + '</div>') + '</ul>';
+    return '<ul class="glist">' + gRow('no', gLetter(q, oo, q.a), '<s>' + esc(q.o[q.a]) + '</s><div class="gfix"><span class="gl">The guide says</span> ' + markDiff(m[1], q.o[q.a]) + '</div>' + gDashAlso(q.o[q.a])) + '</ul>';
   return null;
 }
 function whyHtml(q, oo, label){
@@ -641,11 +717,17 @@ function renderMenu(){
       h += '<button class="card" data-act="missed" data-s="' + SECI + '" data-g="' + gi + '"><span class="num sm">R</span><span><div class="t">' + nm + ' missed questions</div><div class="s">Only the ones you got wrong in ' + nm + '</div><div class="m">Leaves the list after you get it right twice</div></span><span class="chip">' + mk + '</span></button>';
     });
     if(anyMk) h += '<div style="text-align:right;margin:-6px 0 6px"><button class="link" data-act="missedreset" data-s="' + SECI + '">Reset missed questions</button></div>';
-    let lastGrp = '';
+    let lastGrp = null, open = false;
+    const closeGrp = () => { if(open){ h += '</div></details>'; open = false; } };
     DATA.forEach((z, i) => {
       if(z.sec !== sc.key) return;
       const b = best[z.id];
-      if(z.grp && z.grp !== lastGrp){ lastGrp = z.grp; h += '<h3 class="grp">' + esc(z.grp) + '</h3>'; }
+      if(z.grp && z.grp !== lastGrp){
+        closeGrp(); lastGrp = z.grp;
+        const gs = DATA.filter(x => x.sec === sc.key && x.grp === z.grp), tr = gs.filter(x => best[x.id]).length;
+        h += '<details class="grpbox" data-gk="' + esc(sc.key + '|' + z.grp) + '"' + (OPENGRP[sc.key + '|' + z.grp] ? ' open' : '') + '><summary><span class="gn">' + esc(z.grp) + '</span><span class="gc">' + gs.length + (gs.length === 1 ? ' set' : ' sets') + (tr ? ' · ' + tr + ' tried' : '') + '</span></summary><div class="gbody">';
+        open = true;
+      }
       if(z.soon){
         h += '<div class="card" style="opacity:.7"><span class="num">' + z.num + '</span><span><div class="t">' + esc(z.title) + '</div><div class="s">' + esc(z.sub) + '</div><div class="m">Questions coming soon</div></span><span class="chip">Coming soon</span></div>';
         return;
@@ -657,6 +739,7 @@ function renderMenu(){
         (b ? '<span class="chip">Best ' + b.score + '/' + b.total + '</span>' : '') +
         '</button>';
     });
+    closeGrp();
   }
   app.innerHTML = h;
   window.scrollTo(0, 0);
@@ -875,6 +958,7 @@ function focusHead(){
 }
 /* ---------- EVENTS ---------- */
 let tapN = 0, tapT = 0;
+app.addEventListener('toggle', e => { const d = e.target; if(d && d.classList && d.classList.contains('grpbox')) OPENGRP[d.getAttribute('data-gk')] = d.open; }, true);
 app.addEventListener('click', e => {
   if(e.target && e.target.id === 'secret'){
     const now = Date.now(); tapN = (now - tapT < 2000) ? tapN + 1 : 1; tapT = now;
