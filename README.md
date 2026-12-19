@@ -9,7 +9,7 @@ The site is new: the sections are on the front page, and their practice sets are
 ## What's inside
 
 - **Maps** — practice for the map quiz. Coming soon.
-- **Quiz 1, Exam 1, Quiz 2, Exam 2 and the Final Exam** — practice sets built from the highlighted study guide material. Coming soon. The formats are:
+- **Quiz 1, Exam 1, Quiz 2, Exam 2 and the Final Exam** — practice sets built from the highlighted study guide material. **Quiz 1 (note packet pages 1–17) is ready**; the rest are coming soon. The formats are:
   - True / False
   - "Which is FALSE?"
   - "Not correctly related"
